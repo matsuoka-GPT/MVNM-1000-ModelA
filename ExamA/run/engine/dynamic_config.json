@@ -1,0 +1,44 @@
+{
+  "speed": "1/4",
+  "finished_coverage": "1/4",
+  "raw_coverage": "1/4",
+  "shock_start": 4,
+  "shock_end": 6,
+  "scenarios": {
+    "R0": [
+      false,
+      false,
+      "1"
+    ],
+    "R1": [
+      true,
+      false,
+      "1"
+    ],
+    "R2": [
+      true,
+      true,
+      "1"
+    ],
+    "R3": [
+      true,
+      true,
+      "4/5"
+    ],
+    "R4": [
+      true,
+      true,
+      "6/5"
+    ],
+    "R5": [
+      false,
+      false,
+      "4/5"
+    ]
+  },
+  "revisions": {
+    "A": true,
+    "B": true,
+    "C": true
+  }
+}

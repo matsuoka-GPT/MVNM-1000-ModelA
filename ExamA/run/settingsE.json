@@ -1,0 +1,58 @@
+{
+  "E0": {
+    "government": false,
+    "private": false,
+    "external": false,
+    "bank_loan_annual_rate": "0.01",
+    "external_investment_recirculation_rate": "0",
+    "fixed": true
+  },
+  "E1": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.01",
+    "external_investment_recirculation_rate": "0",
+    "fixed": true
+  },
+  "E2": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.01",
+    "external_investment_recirculation_rate": "0.5",
+    "fixed": true
+  },
+  "E3": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.01",
+    "external_investment_recirculation_rate": "1",
+    "fixed": true
+  },
+  "E4": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.02",
+    "external_investment_recirculation_rate": "0",
+    "fixed": true
+  },
+  "E5": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.02",
+    "external_investment_recirculation_rate": "0.5",
+    "fixed": true
+  },
+  "E6": {
+    "government": true,
+    "private": true,
+    "external": true,
+    "bank_loan_annual_rate": "0.02",
+    "external_investment_recirculation_rate": "1",
+    "fixed": true
+  }
+}

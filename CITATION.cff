@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Author and final responsibility for research and release — Takafumi Matsuoka, Matsuoka-GPT Thought Experiment Lab. GPT, Gemini and Codex assisted with research, development and verification. GPT reviewed this release preparation. Gemini did not participate in this release review. Cite the version used."
+title: "MVNM-1000 Model A — Economic Simulation Framework"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Matsuoka
+    given-names: Takafumi
+    affiliation: "Matsuoka-GPT Thought Experiment Lab"
+license: MIT
+keywords:
+  - stock-flow consistency
+  - economic simulation
+  - policy comparison
+repository-code: "https://github.com/matsuoka-GPT/MVNM-1000-ModelA"

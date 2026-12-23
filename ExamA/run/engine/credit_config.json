@@ -1,0 +1,15 @@
+{
+ "investment_months": 84,
+ "working_months": 42,
+ "history_months": 3,
+ "max_debt_service_share": "1/2",
+ "bank_min_equity_to_loans": "1/20",
+ "bank_min_reserves_to_deposits": "1/20",
+ "external_drain_share": "1/5",
+ "delinquent_risk_weight": "1",
+ "distressed_months": 2,
+ "investment_annual_rate": "0.01",
+ "working_annual_rate": "0.02",
+ "refinancing_annual_rate": "0.01",
+ "refinancing_months": 120
+}

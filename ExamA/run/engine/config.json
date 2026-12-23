@@ -1,0 +1,24 @@
+{
+  "months": 12,
+  "seed": null,
+  "fixed": [
+    "prices",
+    "employment",
+    "wages",
+    "reference demand",
+    "IO",
+    "technical capacity"
+  ],
+  "demand_floor": 0.9,
+  "industry_production_floor": 0.9,
+  "reason": "90% independently fixed technical materiality floor; zero accounting/accrual tolerance; sustained decline investigated independently",
+  "term_limit": "25% of month-opening eligible same-bank yen term deposit",
+  "bill_cap": "minimum of 1% opening reserve and 25% positive opening equity, with current reserve at least 5% of tracked transaction deposits after purchase",
+  "price": "carry value; no market price or FX",
+  "arrears": "recognized accrual; previous balances settle before new recurring obligations if affordable",
+  "Individual_Procurement_Constraint": true,
+  "Timely_ROW_Financing": true,
+  "Input_Characteristic_Classification": true,
+  "Institutional_Allocation_Revision": true,
+  "Financial_Capital_Allocation_Revision": true
+}

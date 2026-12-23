@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+*.xlsx
+*.env
+.venv/
+ExamA/run/valid/
+ExamA/results/
+ExamA/*.csv
+/boundaries.csv
+.DS_Store
+Thumbs.db

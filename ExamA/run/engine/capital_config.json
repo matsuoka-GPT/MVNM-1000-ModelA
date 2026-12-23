@@ -1,0 +1,12 @@
+{
+  "service_years": {"buildings_structures":45,"equipment":12,"intellectual_property":8,"biological_resources":6,"defence":20},
+  "productivity_multiplier": "1",
+  "physical_depreciation_ratio": "1",
+  "replacement_response": "1",
+  "expansion_response": "1",
+  "investment_speed": "1/4",
+  "expansion_persistence_months": 2,
+  "operating_reserve_months": "1",
+  "activation_months": {"F1": 1, "F2": 2, "other": 1},
+  "equipment_suppliers": ["F1", "F2"]
+}

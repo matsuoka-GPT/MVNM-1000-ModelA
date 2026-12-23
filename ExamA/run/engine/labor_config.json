@@ -1,0 +1,13 @@
+{
+ "labor_plan_weight":"1/2",
+ "hire_speed":"1/3",
+ "separation_speed":"1/4",
+ "low_months":2,
+ "retention_band":"1/50",
+ "wage_sensitivity":"1/8",
+ "wage_up_speed":"1/4",
+ "wage_down_speed":"1/8",
+ "wage_month_limit":"1/50",
+ "wage_cpi_weight":"1/10",
+ "income_response":"1/3"
+}

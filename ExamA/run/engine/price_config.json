@@ -1,0 +1,11 @@
+{
+  "speed": "1/4",
+  "demand_weight": "1/8",
+  "inventory_weight": "1/16",
+  "cost_pass_through": "1/2",
+  "monthly_limit": "1/20",
+  "cost_floor_output_share": "1/4",
+  "elasticity": {"F0":0.25,"F1":0.8,"F2":0.65,"F3":0.35,"F4":0.65,"F5":0.55,"F6":0.75},
+  "import_price": "6/5",
+  "shock_months": [4,5,6]
+}

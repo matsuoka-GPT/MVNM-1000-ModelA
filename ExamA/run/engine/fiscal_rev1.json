@@ -1,0 +1,7 @@
+{
+  "income_tax_rates": {"BANK":"3/10","NFC":"3/10"},
+  "rate_origin":"Design proxy: common 30% combined effective rate, fixed before validation. No fit to outcome; no cross-sector losses.",
+  "benefit_templates":["R01016","R01017"],
+  "opening_priority":"Existing protected template order; prior balances before current within each type",
+  "rounding":"floor to integer yen"
+}

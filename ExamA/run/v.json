@@ -1,0 +1,44 @@
+{
+  "V0": {
+    "payroll": false,
+    "self_pct": 100,
+    "months": 0,
+    "distribute": false
+  },
+  "V1": {
+    "payroll": true,
+    "self_pct": 100,
+    "months": 0,
+    "distribute": false
+  },
+  "V2": {
+    "payroll": true,
+    "self_pct": 50,
+    "months": 0,
+    "distribute": false
+  },
+  "V3": {
+    "payroll": true,
+    "self_pct": 50,
+    "months": 1,
+    "distribute": false
+  },
+  "V4": {
+    "payroll": true,
+    "self_pct": 50,
+    "months": 1,
+    "distribute": true
+  },
+  "S100": {
+    "payroll": true,
+    "self_pct": 100,
+    "months": 1,
+    "distribute": true
+  },
+  "S0": {
+    "payroll": true,
+    "self_pct": 0,
+    "months": 1,
+    "distribute": true
+  }
+}

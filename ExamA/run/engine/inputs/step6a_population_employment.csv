@@ -1,0 +1,37 @@
+﻿group,segment,model_people,model_households,national_reference,unit,definition
+age mutually exclusive,0–14,125,,15886810,persons,Census; unspecified assigned to 15–64 for allocation
+age mutually exclusive,15–64,612,,,persons,Census; unspecified assigned to 15–64 for allocation
+age mutually exclusive,65+,263,,33465441,persons,Census; unspecified assigned to 15–64 for allocation
+labor mutually exclusive,employees,444,,56400000,persons,LFS 2015 release; other employment = rounded difference
+labor mutually exclusive,self_employed_and_family,55,,7050000,persons,LFS 2015 release; other employment = rounded difference
+labor mutually exclusive,other_employed,2,,310000,persons,LFS 2015 release; other employment = rounded difference
+labor mutually exclusive,unemployed,18,,2220000,persons,LFS 2015 release; other employment = rounded difference
+labor mutually exclusive,nonlabor_15+,356,,,persons,LFS 2015 release; other employment = rounded difference
+labor mutually exclusive,children,125,,15886810,persons,LFS 2015 release; other employment = rounded difference
+recap,labor_force,519,,65980000,persons,Overlapping recap
+recap,working_age_15_64,612,,,persons,Overlapping recap
+recap,total_employed,501,,63760000,persons,Overlapping recap
+recap,population,1000,,127094745,persons,Overlapping recap
+industry employees,F0,15,,2049029,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F0,20,,3418341,persons,IO owners and unpaid family weights to LFS
+industry employees,F1,57,,7645267,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F1,5,,767663,persons,IO owners and unpaid family weights to LFS
+industry employees,F2,32,,4304240,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F2,4,,695763,persons,IO owners and unpaid family weights to LFS
+industry employees,F3,12,,1543507,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F3,1,,241825,persons,IO owners and unpaid family weights to LFS
+industry employees,F4,100,,13342751,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F4,7,,1162550,persons,IO owners and unpaid family weights to LFS
+industry employees,F5,12,,1646650,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F5,1,,98220,persons,IO owners and unpaid family weights to LFS
+industry employees,F6,216,,28840200,persons,IO paid directors and employees weights to LFS employee total
+industry self-employed,F6,17,,2809028,persons,IO owners and unpaid family weights to LFS
+household size,1 members,139,139,13517000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household size,2 members,302,151,15765000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household size,3 members,273,91,9927000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household size,4 members,236,59,7242000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household size,5 members,50,10,2617000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household size,6 members,0,0,1294000,households,Survey weights constrained to 1000/450; 6+ represented as 6
+household independent margin,with_worker,,335,37481000,households,Independently scaled margins; no household microdata linked
+household independent margin,without_worker_or_unknown,,115,,households,Independently scaled margins; no household microdata linked
+household independent margin,65+ member present,,212,23724000,households,Independently scaled margins; no household microdata linked

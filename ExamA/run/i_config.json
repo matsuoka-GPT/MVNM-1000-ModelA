@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "initial_book": 201501,
+  "dsr": 0.5,
+  "ltv": 0.8,
+  "months": 240,
+  "annual": 0.01,
+  "watch": 2,
+  "risk": 3,
+  "term_release": false,
+  "housing_actual": false
+}

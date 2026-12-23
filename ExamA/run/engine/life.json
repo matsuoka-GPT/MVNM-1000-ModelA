@@ -1,0 +1,40 @@
+{
+  "targets": {
+    "B0": [],
+    "B1": [
+      "BANK"
+    ],
+    "B2": [
+      "BANK"
+    ],
+    "B3": [
+      "BANK",
+      "OFI"
+    ]
+  },
+  "months": {
+    "NFC": [
+      6,
+      24,
+      48
+    ],
+    "HH": [
+      24,
+      96,
+      180
+    ]
+  },
+  "scale": {
+    "BASE": "1",
+    "SHORT": "1/2",
+    "LONG": "2"
+  },
+  "extend": 6,
+  "HH_wage_share": "1/2",
+  "weights": "initial industry loans, then proportional to term",
+  "rate": "FIN initial loans leg / initial claim, monthly opening",
+  "priority": "old interest then current per group at original phase, principal pro rata after tax",
+  "arrears": "carry principal inside loan, unpaid interest separate, distress per existing cfg",
+  "review": "B2 only once at NFC maturity if work + service > cash, coverage after extension, no late history at opening, positive bank equity and reserves",
+  "rationale": "C. NFC short working, midpoint and equipment proxies. HH mixed longer tenors. Equal face vintages amortizing. Half received cash wage cap as proxy, no access to whole sector savings. Principal only after real uses. No refinancing draw."
+}

@@ -1,0 +1,7 @@
+{
+  "condition": "FIN_BASE",
+  "bank_loan_weight": 100,
+  "reference_rate": "0.001",
+  "assumption": "C: 2015 stylized relative yield; ±15% only on BANK legacy lending yield, endpoints for sensitivity; 0.10% annual reference proxy for classification only",
+  "servicing_share": "1/4"
+}

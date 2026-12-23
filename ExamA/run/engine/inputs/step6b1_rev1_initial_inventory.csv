@@ -1,0 +1,36 @@
+﻿industry,inventory_type,product_group,opening_yen,monthly_input_at_reference_yen,reference_value_units,coverage_months,lead_time_months,initial_purchase_reference_yen,basis,availability_note
+F0,materials,F0,3728187,11483083,3728187,0.3246677743250658,1,7754896,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F0,materials,F1,940091,2895547,940091,0.3246678434161145,1,1955456,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F0,work_in_progress,F0,9460217,,9460217,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F0,finished_goods,F0,13746787,,13746787,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F0,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F1,materials,F0,196286,604576,196286,0.32466720478484096,1,408290,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F1,materials,F1,29081928,89574417,29081928,0.32466778991148776,1,60492489,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F1,work_in_progress,F1,52021485,,52021485,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F1,finished_goods,F1,71196022,,71196022,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F1,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F2,materials,F0,13834,42610,13834,0.3246655714620981,1,28776,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F2,materials,F1,3761592,11585973,3761592,0.3246677685162912,1,7824381,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F2,work_in_progress,F2,2284082,,2284082,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F2,finished_goods,F2,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F2,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F3,materials,F0,39,119,39,0.3277310924369748,1,80,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F3,materials,F1,2127724,6553544,2127724,0.3246676912522446,1,4425820,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F3,work_in_progress,F3,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F3,finished_goods,F3,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F3,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F4,materials,F0,7677,23647,7677,0.3246500613185605,1,15970,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F4,materials,F1,2162775,6661500,2162775,0.32466786759738797,1,4498725,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F4,work_in_progress,F4,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F4,finished_goods,F4,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F4,retail_goods,F0/F1 bundle,225919009,,225919009,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,Trade inventory includes ICT distribution bundle for negative F5 net inventory in reference month
+F5,materials,F0,3,10,3,0.3,1,7,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F5,materials,F1,520408,1602892,520408,0.3246681622966488,1,1082484,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F5,work_in_progress,F5,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F5,finished_goods,F5,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F5,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F6,materials,F0,2040221,6284027,2040221,0.32466776479477255,1,4243806,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F6,materials,F1,5513363,16981553,5513363,0.3246677733184945,1,11468190,IO tradable groups; balanced to SNA raw material weight; fiscal inventory lead-time assumption,6b-1 opening preserved
+F6,work_in_progress,F6,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F6,finished_goods,F6,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
+F6,retail_goods,F0/F1 bundle,0,,0,,,,SNA national inventory mix; WIP goods and construction; retail assigned to trade,6b-1 opening preserved
