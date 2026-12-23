@@ -1,5 +1,7 @@
 # MVNM-1000 Model A — Economic Simulation Framework
 
+[Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/jp/mvnm/)
+
 著者・研究および公開の最終責任者　松岡孝文（Takafumi Matsuoka）｜所属　Matsuoka-GPT Thought Experiment Lab。GPT・Gemini・Codexは協働知性による開発・研究・検証協力。今回の公開準備の独立監査はGPT参謀が担当し、Geminiは不参加。
 [English](README_en.md) · 公開初版 1.0.0 ｜ 松岡×GPT思考実験ラボ
 

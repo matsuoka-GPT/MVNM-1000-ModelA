@@ -1,5 +1,7 @@
 # MVNM-1000 Model A — Economic Simulation Framework
 
+[Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/mvnm/)
+
 Author and final responsibility for research and release — Takafumi Matsuoka, Matsuoka-GPT Thought Experiment Lab. GPT, Gemini and Codex assisted with research, development and verification. GPT reviewed this release preparation. Gemini did not participate in this release review.
 [日本語](README.md) · Public version 1.0.0
 
