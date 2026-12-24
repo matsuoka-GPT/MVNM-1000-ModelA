@@ -8,3 +8,5 @@
 
 
 各回の監査実績は役割分担とは別に記録する。初版の今回の公開準備監査はGPT参謀のみ、Gemini不参加。
+
+6. GitHub標準は英語版 README.md、日本語版 README_ja.md も維持し、冒頭で相互リンクする。Zenodo投稿時は著者確認済みのORCIDを登録し、CITATION.cffと照合する。日英の紹介文・書誌情報、公開先、版、検証範囲をZenodoと同期する。
