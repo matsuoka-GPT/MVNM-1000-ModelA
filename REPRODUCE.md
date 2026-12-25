@@ -10,4 +10,5 @@ check verifies files only. short runs five initializations twice, 101 + 21 check
 モードごとに新規展開。初期値生成と実行は同一条件。資料庫の分析用JSONは集計補正版で再開不可。monthly.csvは月次、annual.csvは年度、total.csvは各シード全期間。税収は政府の純現金受取。残高とフローを区別する。
 
 
-The Zenodo light archive contains this software, aggregate CSVs and verification evidence. Extract GitHub.zip separately. Source register and third-party boundaries are described in THIRD_PARTY.md. Results.zip contains non-restartable analysis data.
+v1.0.1 adds limits102.py and audit102.py to short/full/five. The audit reads the included taxbase.json and checks each generated month. Results.zip contains aggregate CSVs only. Zenodo-light.zip includes GitHub.zip. Use the versioned Release asset for byte checks.
+公開版は初期年齢の照合に同梱のages.jsonを使用。集計CSVには個票を含めず、保存再開には使用できません。

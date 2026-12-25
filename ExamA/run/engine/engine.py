@@ -172,6 +172,17 @@ class Ledger:
         changes=nonfinancial(t,self.opening)
         for (p,k),amount in changes.items():
             entries.extend(((p,"nonfinancial_asset:"+k,amount),(p,"equity:net_worth",-amount)))
+        if t.get('paired_yen'):
+            # Retain gross journals; check liquidity only at the atomic batch boundary.
+            if t['reference_tx_id']=='R01021':
+                assert not getattr(self,'pending_pair',None) and n>=t['paired_yen']
+                self.pending_pair=tx,entries,t['paired_yen']
+                return legs
+            first,rows,amount=self.pending_pair
+            assert t['reference_tx_id']=='R01022' and n==amount==t['paired_yen']
+            self.post(first,rows)
+            self.pending_pair=None
+        assert not getattr(self,'pending_pair',None)
         self.post(tx,entries)
         for p in self.rails:
             self.minima[p]=min(self.minima[p],self.cash(p))
@@ -223,6 +234,7 @@ def roll(ledger,tx):
         if t["settlement"] in ("cash","accrual","credit_interest_cash","credit_interest_accrued") and t["category"]!="financial":
             x=matrix[t["category"],t["item"]];x[t["payer"]]-=val(t);x[t["recipient"]]+=val(t)
         summary.append(dict(**t,posted_cash_yen=val(t) if t["settlement"] in ("cash","credit_draw","credit_principal","credit_interest_cash","credit_interest_recovery") else 0))
+    assert not getattr(ledger,'pending_pair',None)
     for party,items in cfc.items():
         ledger.apply(dict(items[0],tx_id="CFC/"+party,amount_yen=sum(val(r) for r in items)))
     tfm=[dict(category=c,item=k,**{p:x[p] for p in S},row_residual_yen=sum(x.values())) for (c,k),x in sorted(matrix.items())]

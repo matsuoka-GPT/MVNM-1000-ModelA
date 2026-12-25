@@ -239,7 +239,7 @@ def build_actual(config=None,state=None,month=1):
     import probe
     import sync6
     payrows={}
-    def emit(template,n,phase,exact=False,units=None,index=Fraction(1)):
+    def emit(template,n,phase,exact=False,units=None,index=Fraction(1),joint=None):
         nonlocal term_used
         if 'S' in dist.mode and template['settlement']=='arrears_payment' and template['item'] in dist.COMP:
             template=dict(template,gdp_component='',io_cell='',item='wage' if template['item']=='wage' else 'contribution_recovery')
@@ -307,6 +307,34 @@ def build_actual(config=None,state=None,month=1):
                           term_month_limit_yen=term_stock//4,term_used_yen=term_used,
                           bill_month_limit_yen=max(0,min(funding.initial_reserves//100,funding.equity//4)),
                           bills_used_yen=funding.bills_used)
+        if joint:
+            other,offset=joint
+            assert all(not x['buying_industry'] and not x['supply_industry'] and x['settlement']=='cash' for x in (template,other))
+            before={f:wallet.usable(f) for f in F}
+            gross,received,debit=simultaneous(offset,n+offset,cash['ROW'],before,wallet.weights)
+            net=gross-offset
+            assert 0<=net<=cash['ROW'] and sum(received.values())-sum(debit.values())==net
+            # Atomic two-leg transfer. No gross credit to either wallet.
+            for f in F:
+                wallet.balance[f]+=received[f]-debit[f]
+                wallet.low[f]=min(wallet.low[f],wallet.balance[f])
+                assert wallet.usable(f)>=0
+            wallet.income.update(received);wallet.expense.update(debit)
+            cash['ROW']-=net;cash['NFC']+=net
+            secondary.trace.append(dict(sequence=len(secondary.trace)+1,posted_before=len(tx),
+                payment_id=r['tx_id'],ref=template['tx_id'],phase=phase,item=r['item'],mode='cash',
+                payer='ROW',recipient='NFC',request=n+offset,opening=opening_row,term=draw,bills=sale,jgb=additional,
+                available=cash['ROW']+net,limit=gross,paid=gross,miss=n-net,post=cash['ROW'],
+                peer_open=opening_peer,peer_post=cash['NFC'],jgb_open=opening_jgb,jgb_close=desk.balance-desk.used,
+                bills_left=funding.bills-funding.bills_used,cap_left=min(funding.initial_reserves//100,bank_equity//4)-funding.bills_used-desk.used,
+                reserves=cash['BANK'],deposits_after_purchase=sum(cash[i] for i in ('HH','NFC','NPISH','OFI','ROW'))))
+            if net<n:
+                cash_limits.append(dict(phase=phase,reference_tx_id='R01021',item=r['item'],payer='ROW',recipient='NFC',
+                    requested_yen=n+offset,realized_yen=gross,unmet_yen=n-net,cause='joint settlement'))
+            r.update(amount_yen=gross,paired_yen=offset,free_before=before,row_free=cash['ROW']+net)
+            tx.append(r)
+            tx.append(dict(other,tx_id=f'B{len(tx)+1:05}',reference_tx_id='R01022',amount_yen=offset,phase=62,paired_yen=offset))
+            return gross
         if template['tx_id']=='R00607' and hg.projects:
             r['repair23'],n=__import__('renew23').deliver(units,n,True,tx,source[0],cash,phase)
             r.update(settlement='accrual',arrears_instrument='construction_due',amount_yen=n)
@@ -1142,6 +1170,18 @@ def build_actual(config=None,state=None,month=1):
                 replenishment.append(dict(product=i,industry=j,target_units=targets[j],domestic_received=dship,
                     foreign_received_yen=border,import_tax_yen=tax,closing_units=raw[i,j],gap_units=max(0,targets[j]-raw[i,j]),
                     reserved_supplier_units=reserve,unfilled_reason="domestic next-delivery reserve / foreign funding and capacity" if raw[i,j]<targets[j] else ""))
+    def settle_due(t,n,phase,exact=False):
+        rid=t['tx_id']
+        assert t['settlement']=='cash' and n>=0 and rid not in current_due
+        current_due[rid]=n
+        paid=emit(t,n,phase,exact)
+        assert 0<=paid<=n
+        if paid<n:
+            tx.append(dict(t,tx_id=f"B{len(tx)+1:05}",amount_yen=n-paid,
+                           settlement="accrual",reference_tx_id=rid,phase=phase))
+        return paid
+
+    current_due={}
     def committed_gap(t,v,phase,label):
         if desk_g and t['payer']=='G' and t['recipient']!='G' and v>cash['G']:
             snap=sv.Ledger(state)
@@ -1168,6 +1208,9 @@ def build_actual(config=None,state=None,month=1):
             if name in ('wage','employer_actual_gov','employer_actual_pension','production_subsidy') and t['settlement']=='cash':
                 committed_gap(t,v,61,'contract-')
             if "L" in dist.mode and name in dist.COMP:dist.draw(t,v,cash,stocks,tx)
+            if state and t['payer']=='NFC' and t['recipient']=='G' and name in ('domestic_vat','other_production_tax'):
+                settle_due(t,v,61,True)
+                continue
             paid=emit(t,v,61,True)
             if state and name in ("wage","employer_actual_gov","employer_actual_pension") and paid<v:
                 tx.append(dict(t,tx_id=f"B{len(tx)+1:05}",amount_yen=v-paid,settlement="accrual",
@@ -1178,9 +1221,13 @@ def build_actual(config=None,state=None,month=1):
             if k.startswith("payable:") and val(r,"opening_yen") and k not in handled:
                 original=next(t for t in source if t["tx_id"]==k.split(":")[1])
                 past=dict(original,settlement="arrears_payment",category="financial",arrears_instrument=k)
+                if original['payer']=='NFC' and original['item'] in ('domestic_vat','other_production_tax','inventory_import_tax','loans_legacy_interest','other_bonds_legacy_interest'):
+                    past.update(gdp_component='',io_cell='',tax_treatment='')
                 committed_gap(past,val(r,'opening_yen'),62,'prior-')
                 if past["payer"]=="ROW":emit(past,val(r,"opening_yen"),63)
                 else:emit(past,val(r,"opening_yen"),62)
+    pair=None
+    inventory_paid=None
     for t in source:
         if not t["io_cell"] and int(t["phase"])>1 and t["item"] not in ("corporate_income_tax_nonfinancial","financial_corporation_income_tax"):
             if "D" in dist.mode and t["item"]=="corporate_dividends":continue
@@ -1212,16 +1259,35 @@ def build_actual(config=None,state=None,month=1):
                     actual=sv.Ledger(state)
                     sv.roll(actual,tx)
                     desk_g.issue(n-cash['G'],t['tx_id'],emit,62,actual)
-            paid=emit(t,n,62 if t["payer"]!="ROW" else 63)
+            if state and t['tx_id']=='R00602':
+                assert inventory_paid is not None and t['item']=='inventory_import_tax'
+                paid=settle_due(t,inventory_duty(*inventory_paid,n),62)
+                continue
+            if state and t['tx_id'] in ('R01025-I2','R01025-I3','R01025-I4'):
+                assert t['payer']=='NFC' and t['financial_product'] in ('loans','other_bonds')
+                settle_due(t,n,62)
+                continue
+            if state and wallet and t['tx_id']=='R01022':
+                assert pair is None and t['payer']=='NFC' and t['recipient']=='ROW'
+                pair=t,n
+                continue
+            if state and wallet and t['tx_id']=='R01021':
+                assert pair and n>pair[1]>0 and t['payer']=='ROW' and t['recipient']=='NFC'
+                paid=emit(t,n-pair[1],63,joint=pair)
+                pair=None
+            else:
+                paid=emit(t,n,62 if t["payer"]!="ROW" else 63)
+            if t['tx_id']=='R00600':
+                inventory_paid=paid,n
             if desk_g and t['item']=='government_interest':
                 desk_g.rate.append(dict(holder=holder,stock=current,base=initial,interest=n,paid=paid))
                 if paid<n:emit(dict(t,settlement='accrual'),n-paid,62)
             if config.get("accrual") and t["payer"]=="ROW":
-                due=obligation(t["item"],n-paid)
+                due=0 if t['tx_id']=='R01021' else obligation(t["item"],n-paid)
                 obligations.append(dict(reference_tx_id=t["tx_id"],item=t["item"],debtor=t["payer"],creditor=t["recipient"],
                    scheduled_yen=n,paid_yen=paid,unsettled_yen=n-paid,carry_yen=due,
                    origin="month 1 closing",due="next contractual payment" if due else "",
-                   policy="contractual property income" if t["item"]=="external_property_income_received" else "conditional; obligation not inferred"))
+                   policy="cash schedule only" if t["item"]=="external_property_income_received" else "conditional; obligation not inferred"))
                 if due:
                     tx.append(dict(t,tx_id=f"B{len(tx)+1:05}",amount_yen=due,settlement="accrual",
                                    reference_tx_id=t["tx_id"],phase=64))
@@ -1347,6 +1413,8 @@ def build_actual(config=None,state=None,month=1):
     import recycle
     if recycle.rate:recycle.close(tx,wallet,cash,capital_rows,credit_decisions,source,month,state)
     if dist.mode:dist.close(source,stocks,tx,cash,wallet,capital_rows,emit,credit_decisions)
+    assert pair is None
+    audit_due(current_due,tx)
     return tx,batches,inventory,constraints,industry,stats,(*totals,sum(income.values())),snapshot,income,cash_limits,dict(shared_trace=shared_trace,desk_g=desk_g,book=book,tax_rows=tax_rows,government_funding=government_funding,procurement_estimate=procurement_estimate,credit_state=credit,credit_decisions=credit_decisions,credit_bank=credit_bank,debt_service=debt_service,capital_state=capital,capital_rows=capital_rows,capital_orders=orders,capital_templates=templates,labor_state=labor_state,labor_rows=labor_rows,labor_events=labor_events,labor_counts=labor_counts,price_rows=price_rows,
        nominal=nominal,next_prices=next_prices,household_rows=household_rows,planning=planning,demand_rows=demand_rows,effective=effective,restart_log=restart_log,wallet=wallet,financing=financing,obligations=obligations,replenishment=replenishment,fulfillment=fulfillment,allocation=allocation,procurement=procurement,propagation=propagation,
           funding_limits=[dict(open_term_yen=term_stock,term_limit_yen=term_stock//4,term_used_yen=term_used,
@@ -1359,3 +1427,27 @@ def build_actual(config=None,state=None,month=1):
 
 
 
+
+
+def inventory_duty(paid,plan,tax):
+    assert 0<=paid<=plan and plan>0 and tax>=0
+    return tax*paid//plan
+
+def audit_due(due,tx):
+    actual=Counter()
+    for r in tx:
+        k=r.get('reference_tx_id')
+        if k in due and r['settlement'] in ('cash','accrual'):
+            actual[k]+=val(r)
+    assert dict(actual)=={k:v for k,v in due.items() if v},(due,actual)
+
+
+def simultaneous(outgoing,incoming,available,free,weights):
+    # Same bilateral weights. Equal gross legs are always feasible.
+    assert 0<=outgoing<=incoming and available>=0 and min(free.values())>=0
+    debit=spread(outgoing,weights)
+    for gross in range(min(incoming,outgoing+available),outgoing-1,-1):
+        credit=spread(gross,weights)
+        if all(debit[f]<=credit[f]+free[f] for f in weights):
+            return gross,credit,debit
+    raise AssertionError('matched legs')

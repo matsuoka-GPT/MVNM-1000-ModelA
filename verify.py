@@ -39,4 +39,13 @@ compare()
 if args.mode=='five':
  for i in range(43,47):
   run(a/'run','rev_run.py','252',str(i),tag+'_A'+str(i),'0','6','../J1.json','../R2.json','../K1.json','../C4.json','house23.json')
+
+run('.','limits102.py')
+from audit102 import audit
+import gzip,json
+for i in (range(42,47) if args.mode=='five' else [42]):
+ prev=None
+ folder=valid/(tag+('_A'+str(i) if i!=42 else '')+('_short' if args.mode=='short' else ''))
+ for m in range(1,13 if args.mode=='short' else 253):
+  prev=audit(json.load(gzip.open(folder/('%02d.gz'%m))),m,prev)
 print('PASS',args.mode)

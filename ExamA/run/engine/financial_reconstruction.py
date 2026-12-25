@@ -150,13 +150,13 @@ def classify(financial_rows, claims, credit_open=None):
     # Allocate the pair benchmark once across current accrual and cash.
     grouped={}
     for t in financial_rows:
-        if t.get("life_interest"):
+        if t.get("life_interest") or (t.get('reference_tx_id')=='R01025-I2' and t['settlement'] in ('cash','accrual')):
             grouped.setdefault((t["recipient"],t["payer"]),{})[t["tx_id"]]=val(t)
     benchmarks={}
     for (h,i),payments in grouped.items():
         benchmarks.update(spread(round(principals["loans",h,i]*reference/12),payments))
     for tx in financial_rows:
-        if tx.get("life_interest"):
+        if tx.get("life_interest") or (tx.get('reference_tx_id')=='R01025-I2' and tx['settlement'] in ('cash','accrual')):
             amount=val(tx)
             h,i=tx["recipient"],tx["payer"]
             prop=benchmarks[tx["tx_id"]]
@@ -166,7 +166,8 @@ def classify(financial_rows, claims, credit_open=None):
                          sna_property_interest_yen=prop,service_yen=amount-prop,producer=h,user=i))
             continue
         product = tx.get("financial_product")
-        if not product or tx["settlement"] != "cash":
+        bond_due = product == "other_bonds" and tx["settlement"] == "accrual" and tx.get("reference_tx_id") in ("R01025-I3","R01025-I4")
+        if not product or (tx["settlement"] != "cash" and not bond_due):
             continue
         payer, recipient = tx["payer"], tx["recipient"]
         amount = val(tx)
@@ -179,7 +180,7 @@ def classify(financial_rows, claims, credit_open=None):
         property_income = amount - service if loan else amount + service if deposit else amount
         assert amount == property_income + (service if loan else -service if deposit else 0)
         bridge.append(dict(tx_id=tx["tx_id"], payer=payer, recipient=recipient, product=product,
-                           opening_stock_yen=principal, cash_interest_yen=amount,
+                           opening_stock_yen=principal, cash_interest_yen=amount, paid_now_yen=0 if bond_due else amount,
                            sna_property_interest_yen=property_income, service_yen=service,
                            producer=recipient if loan else payer if deposit else "",
                            user=payer if loan else recipient if deposit else ""))

@@ -66,6 +66,7 @@ def procurement(raw, finished, monthly_input, plan, targets, import_limits, rese
         charges={key:outside_charges(*key, values) for key,values in allocations.items()}
         rates=buyer_rates(charges,outside)
         funded={key:tuple(int(q*rates[key]) for q in values) for key,values in allocations.items()}
+        fit_outside(funded, outside, outside_charges)
         if update:
             for key,values in funded.items():
                 for f,n in outside_charges(*key,values).items():
@@ -178,3 +179,32 @@ def receipt_plan(previous, cash, demand_multiplier, output_ratio, absorb_shock):
         remaining[payer] -= n
         receipts[f][row["phase"]] += n
     return receipts
+
+
+def fit_outside(funded, limits, charges):
+    # Check all payers again after integer prices and largest-remainder splits.
+    original = funded.copy()
+    while True:
+        bills = {key: charges(*key, v) for key,v in funded.items()}
+        over = next((f for f in sorted(limits)
+                     if sum(row.get(f,0) for row in bills.values()) > limits[f]), None)
+        if over is None:
+            return
+        for key in sorted(funded, reverse=True):
+            if not bills[key].get(over,0):
+                continue
+            d,b,t = funded[key]
+            if b and charges(*key,(0,b,t)).get(over,0):
+                b -= 1
+                t = original[key][2]*b//original[key][1]
+            elif d:
+                d -= 1
+            elif b:
+                b -= 1
+                t = original[key][2]*b//original[key][1]
+            else:
+                raise AssertionError(('tax without base',key))
+            funded[key] = d,b,t
+            break
+        else:
+            raise AssertionError(('no reducible order',over))

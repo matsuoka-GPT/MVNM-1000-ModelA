@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the version used and report the commit and simulation seeds."
 title: "MVNM-1000 Model A — Economic Simulation Framework"
 type: software
-version: "1.0.0"
+version: "1.0.1"
 authors:
   - family-names: Matsuoka
     given-names: Takafumi
@@ -17,4 +17,4 @@ keywords:
   - double-entry accounting
   - reproducible research
 repository-code: "https://github.com/matsuoka-GPT/MVNM-1000-ModelA"
-doi: "10.5281/zenodo.25584199"
+url: "https://github.com/matsuoka-GPT/MVNM-1000-ModelA/releases/tag/v1.0.1"

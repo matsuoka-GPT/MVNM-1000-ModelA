@@ -1,6 +1,6 @@
 # Attribution and redistribution / 出典・加工・再配布
 
-Author and research/release lead — Takafumi Matsuoka (松岡孝文), Matsuoka-GPT Thought Experiment Lab. GPT, Gemini and Codex supported development and verification. GPT alone reviewed this release preparation among these AI reviewers.
+Author and research/release lead — Takafumi Matsuoka (松岡孝文), Matsuoka-GPT Thought Experiment Lab. GPT, Gemini and Codex supported development and verification.
 
 MIT applies to original software only. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) applies to original research materials and original simulation outputs only. Credit the author, title, version and source, link the license and indicate changes. External data and third-party rights are excluded from both grants. No official endorsement. See SOURCES.csv for providers, locations and available input hashes. All transformations below were made by the lab.
 
