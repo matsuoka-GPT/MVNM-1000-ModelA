@@ -10,7 +10,7 @@ Under P2, domestic nonfinancial corporations and the rest of the world settle re
 
 Seeds 42–46 ran for 252 months each. All 1,260 seed-months had zero accounting residuals and zero missing amounts for defined obligations. No funding violations or claim mismatches were detected. Boundary and restart checks passed. Coverage is limited to modelled obligations and does not establish predictive validity. Start fresh.
 
-[Zenodo · version history](https://doi.org/10.5281/zenodo.25584198) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/mvnm/)
+[Zenodo v1.0.1](https://doi.org/10.5281/zenodo.25642739) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/mvnm/)
 
 MVNM-1000 Model A is an open-source economic simulation framework for comparing economic policies under common initial conditions. Its virtual economy draws on Japanese statistics and institutions from 2015. The project grew out of research on the 安心醸成国家モデル (a model of how public policy can foster economic security). Researchers can use it independently to study other policies. No endorsement of the originating framework is required.
 

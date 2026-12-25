@@ -10,7 +10,7 @@
 
 シード42〜46を各252か月運転し、1,260ケース月で会計残差と検証対象の確定義務の未記帳は全月0円。資金制約違反と債権債務不一致は0件。境界・保存再開試験に合格。検証は定義した義務に限られ、予測精度を保証しない。旧保存状態は使用不可。
 
-[Zenodo · version history](https://doi.org/10.5281/zenodo.25584198) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/jp/mvnm/)
+[Zenodo v1.0.1](https://doi.org/10.5281/zenodo.25642739) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/jp/mvnm/)
 
 MVNM-1000 Model Aは、経済政策を共通の初期条件で比較するためのオープンソースの経済シミュレーション研究基盤です。2015年の日本経済の統計と制度を基に仮想経済を構成します。安心醸成国家モデルの研究から生まれ、他の政策研究にも独立して利用できます。理念への賛同は利用条件に含みません。
 
