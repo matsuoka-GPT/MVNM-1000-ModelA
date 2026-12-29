@@ -1,3 +1,6 @@
+# v1.0.2 / Ver.1.0.3
+Household decision, liquidity, cash observation, corporate decision basis, assistance, debt workout and leaseback revisions. Handle absence of a legacy principal transaction after payoff. These changes affect simulated results. Recompute comparisons on a consistent baseline.
+家計・法人の判断、預金利用、元帳観測、扶助、家計再建とリースバックを更新。完済後の元本取引が存在しない月に対応。新旧で結果が変わるため同一版で政策を比較する。
 ## v1.0.1 — Model A Ver.1.0.2
 
 Public v1.0.1 corresponds to internal Ver.1.0.2. This virtual economy supports comparative policy research. In v1.0.0, integer procurement allocations could exceed funding limits. Unpaid corporate VAT, other production taxes, legacy loan interest due to other financial institutions and outstanding bond interest could go unrecorded. The engine now rechecks funding and records paired claims and obligations. Inventory import tax follows cash-settled purchases and carries unpaid tax. A completeness audit reconciles obligations, payments, arrears and recoveries.

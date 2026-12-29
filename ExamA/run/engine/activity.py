@@ -128,7 +128,10 @@ def build_actual(config=None,state=None,month=1):
             signals={k:Fraction(prev[k]) for k in ("demand","inventory","cost") if k in prev}
             prices[f],data=decision(Fraction(prev.get("index","1")),signals,pricing,pricing["mechanisms"])
             price_rows.append(dict(industry=f,import_index=float(import_index),**data))
+    import b4
+    premium=b4.quote(source,prices)
     def price(t):
+        if b4.active and b4.retail(t):return prices[t["supply_industry"]]+premium[t["supply_industry"]]
         if t.get("capital_order") and t["io_cell"].endswith("/border_month_yen"):
             return import_index
         return current_price(t,prices,import_index) if pricing else Fraction(1)
@@ -531,6 +534,7 @@ def build_actual(config=None,state=None,month=1):
             issued=emit(r,n,0,True)
         elif OPTIONS["benefits"] and r["tx_id"] in BENEFIT_IDS:
             key="payable:"+r["tx_id"]
+            if r["tx_id"]=="R01017":n=int(sum(__import__("aid5").due))
             prior=stocks.get((key,"HH","G"),0)
             start_cash=cash["G"]
             gap=max(0,prior+n-start_cash)
@@ -978,15 +982,15 @@ def build_actual(config=None,state=None,month=1):
                     income_qty=qty
                     if qty and u=="private_consumption" and (multiplier!=1 or pricing or household_multiplier!=1):
                         weights=shock_parts(__import__("family12").final_parts(qty,ts),multiplier,
-                                            [t["payer"]=="HH" and t["settlement"]=="cash" for t in ts])
+                                            [t["payer"]=="HH" and "private_consumption" in t["item"] for t in ts])
                         shock_qty=sum(weights)
                         if household_multiplier!=1:
-                            weights=[round(n*household_multiplier) if t["payer"]=="HH" and t["settlement"]=="cash" else n
+                            weights=[round(n*household_multiplier) if t["payer"]=="HH" and "private_consumption" in t["item"] else n
                                      for t,n in zip(ts,weights)]
                         income_qty=sum(weights)
                         if pricing and pricing.get("household") and col=="domestic_month_yen":
                             weights=[household_quantity(n,price(t),pricing["elasticity"][i])
-                                     if t["payer"]=="HH" and t["settlement"]=="cash" else n for t,n in zip(ts,weights)]
+                                     if t["payer"]=="HH" and "private_consumption" in t["item"] else n for t,n in zip(ts,weights)]
                         qty=sum(weights)
                     gross.append((qty,weights))
                     if pricing and u=="private_consumption":
@@ -1208,6 +1212,9 @@ def build_actual(config=None,state=None,month=1):
             if name in ('wage','employer_actual_gov','employer_actual_pension','production_subsidy') and t['settlement']=='cash':
                 committed_gap(t,v,61,'contract-')
             if "L" in dist.mode and name in dist.COMP:dist.draw(t,v,cash,stocks,tx)
+            if b4.active and b4.eligible(t):
+                before=v;v=b4.adjust(t,v)
+                t=dict(t,b4_base=before)
             if state and t['payer']=='NFC' and t['recipient']=='G' and name in ('domestic_vat','other_production_tax'):
                 settle_due(t,v,61,True)
                 continue
@@ -1382,7 +1389,10 @@ def build_actual(config=None,state=None,month=1):
                      t["io_cell"].endswith("/private_consumption/domestic_month_yen") and t["payer"]=="HH" and t["settlement"]=="cash") for f in F}
         total_hh=sum(val(t) for t in source if t["io_cell"].split("/")[0]=="Y" and
                      len(t["io_cell"].split("/"))>2 and t["io_cell"].split("/")[2]=="private_consumption")
-        nominal.update(cpi=float(1+sum(n*(prices[f]-1) for f,n in weights.items())/total_hh),
+        if b4.active:
+            for r in price_rows:
+                r["b4_premium"]=str(premium[r["industry"]])
+        nominal.update(cpi=float(1+(sum(n*(prices[f]-1) for f,n in weights.items())+sum(val(t)*premium[t["supply_industry"]] for t in source if b4.retail(t)))/total_hh),
                        deflator=nominal["production_yen"]/totals[0] if totals[0] else None)
     if OPTIONS["tax"]:
         from integrated_accounts import accounts

@@ -1,12 +1,9 @@
-# Settlement scope / 適用条件
+# Model assumptions / 最終仕様と制約
+対外財産所得はP2同時相殺。発生・決済・過去分回収を区別し、現金収支は元帳から観測。既存の企業経営判断、銀行審査、給与順序を維持。定期預金は必要な範囲で100%まで利用し所得に含めない。別枠消費を廃止。通常購入後の追加購入は法人在庫のみ。
+N4は初月実績を固定基準とし、以後前月現金所得を1/3の反応係数で参照。事業所得還流は当月純入金が上限。統計所得とは区別。必要費は年齢別0～14歳29,490円、15～64歳36,743円、65歳以上31,160円に人数別共通費と住居費を加えた仮想下限。購入は資金・供給制約に従う。
+N5は既存R01017全額を月4,666,007円の個別扶助枠とみなし、未使用枠は無期限繰越。現金残高とは別。給付前の試算・返済・現預金から不足を測り、持家は処分保留等の既存条件に従う。予算不足時は不足額比例と整数端数配分。N6は3か月以上の低所得等の条件で住宅評価・債務相殺、差額入金または免除。完済住宅も対象。建築中・銀行流動性不足等は保留。旧借入は集約管理。
+N7は居住継続。単身・複数人の初期借家費平均を用い、帰属家賃を同額・同数量置換。銀行は合算償却し家賃を発生計上、未収の回収は消込のみ。物件市場・退去・買戻しなし。非受給は自立の証明ではない。
+Initial cash income is a proxy. The age-based consumption floor is a model benchmark. Assistance uses a pooled budget distinct from cash. Housing, debt and rents are aggregated. No resale, eviction or buyback. Observed spells do not establish permanent independence. Five seeds describe variation within this model only.
 
-See [v1.0.1](CHANGELOG.md) for assumptions and tests. 相殺・在庫・検証範囲の詳細は変更履歴を参照。
-
-# Limits / 既知の限界
-
-出生・死亡・加齢・移住なし。7産業8制度部門と1000人規模で少数事例の影響が大きい。参入・退出・破綻清算や未払時の自発離職は詳細再現しない。家計内事業の独立融資資格なし。固定貸出2,147,350,296円の利息と財産所得の対応は未識別。銀行枠逼迫時に再評価。海外の通貨・為替・資金還流は簡略。設備年代群は初期年齢・物理寿命の近似で、会計償却と区別。住宅は修繕120月、建替360月、費用係数25・350%、修繕資本化50%の代表仮定。新増築と更新、日常維持と大修繕、自己居住用途の識別に限界。解除補償は代表仮定。家計内債務は制度勘定だけでは見えない。
-B〜Eでは同一種・同一開始状態と共通定義を用い、生活条件、行動、マクロ波及を分離して差を表示。主観・心理乗数・挑戦乗数は識別不能。設備投資や消費増をその証拠にしない。国家リスク融資・POFRR・財政最適化指標は政策実装時に別途定義。5本から有意性を主張しない。
-
-
-銀行受取利息は5経路の対象現金計で政府67.88%、民間32.12%。政府と家計・非金融法人・NPISH・OFIのみ。手数料や利益を含まない。貸出種類・事業主体・資金需要を簡略化し寄与率は未検証。実銀行に合わせた再較正なし。部門外固定貸出の動態化は見送り。
-Fixed demographics, aggregation, limited entry/exit, simplified housing, vintages, foreign settlement and fixed lending constrain interpretation. The state/private split of selected bank cash interest (67.88/32.12%) is not a profit split. Psychological effects and causal significance cannot be inferred from five paths.
+Ordinary tenants and leaseback households are screened for affordability. The active housing investment path covers existing owners' repairs and rebuilding. Passing the screen does not execute a tenant's first purchase or return to ownership. Do not infer permanent economic inability from zero transitions.
+通常賃貸・リースバックとも住宅購入能力は判定するが、新規の持ち家移行は実行しない。住宅投資は既存所有者の修繕・建替えが中心。移行ゼロを購買力不足の証拠にしない。

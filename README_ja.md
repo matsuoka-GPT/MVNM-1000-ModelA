@@ -1,31 +1,76 @@
-# MVNM-1000 Model A — Economic Simulation Framework
+# MVNM-1000 モデルA • v1.0.2（内部Ver.1.0.3）
+[English](README.md)
 
-[English](README.md) · **日本語**
+2015年日本経済を参考にした1,000人・450世帯・7産業の仮想経済です。政策比較用の基準条件を提供します。日本経済の予測には使えません。共通税処理の選択税制は無効（MV_B4=off）です。
+消費判断の一本化、必要時の定期預金全額までの利用、前月現金所得、個別生活保護、家計再建とリースバックを採用。経済成績の改善は前提としません。シード42～46各252か月。REPRODUCE.md、LIMITS.md、CHANGELOG.md、THIRD_PARTY.mdを参照してください。旧版チェックポイントの流用は禁止です。
 
-## [v1.0.1](https://github.com/matsuoka-GPT/MVNM-1000-ModelA/releases/tag/v1.0.1) · Ver.1.0.2
+Takafumi Matsuoka（松岡孝文） · Matsuoka-GPT Thought Experiment Lab · ORCID 0009-0003-1530-4234
+GPT, Gemini and Codex assisted research and verification. Original code MIT. Original research materials and simulation results CC BY 4.0. External materials retain their own terms. Cite the version used and report seeds.
 
-内部正式正本 Ver.1.0.2 に対応する公開版 v1.0.1。政策比較用の仮想経済で、支払義務の成立と記帳を検証できるようにした。旧版では円換算後の調達配分が資金上限を超える場合があり、法人VAT、その他生産税、その他金融機関向け既存貸付利息、既存債券利息の不足分が未払・未収に残らない経路があった。配分を再検査し、確定義務の支払・未払・回収を照合する。在庫輸入税は現金決済で成立した輸入額に比例し、未納を計上する。
 
-対外財産所得は同時相殺＋P2を採用。国内法人と海外部門の当月分を双方の手元資金がゼロでも対応額まで相殺し、両方向の総額を記帳して差額だけを移す。海外発16,730,432円が国内発5,242,152円を上回り、共通の産業配分と7産業別・海外の独立資金制約が前提。主体・大小関係・配分・制約を変える場合は再検証する。個別契約や法的相殺権は再現しない。契約利息・決議済み配当・未確定分配を区別できず、現金予定の未達を双方向とも繰り越さないため、現実の確定債務を落とし得る。再投資収益は非現金のまま。旧方式との差には他支払いとの優先順変更が含まれる。在庫の引渡しと決済も分離しない。
+8制度部門の取引を毎月複式記帳し、資金・供給制約のもとで生産、雇用、消費、融資、財政の相互作用を追います。通常の端末実行と、製品を問わないAIエージェントとの共同再現・分析を推奨します。
+## 最初の実験
+Windows 11 x64、CPython 3.12.14を推奨。ZIP展開先でPowerShellを開きます。先に配布チェックサムを照合してください。下の例は内閣府の外部Excelを取得します。既に同名原本がある場合は取得行を省略してください。最終行はファイル照合のみです。
 
-シード42〜46を各252か月運転し、1,260ケース月で会計残差と検証対象の確定義務の未記帳は全月0円。資金制約違反と債権債務不一致は0件。境界・保存再開試験に合格。検証は定義した義務に限られ、予測精度を保証しない。旧保存状態は使用不可。
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+Invoke-WebRequest -Uri 'https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2024/tables/2024ss62_jp.xlsx' -OutFile .\2024ss62_jp.xlsx
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx
+```
 
-[Zenodo v1.0.1](https://doi.org/10.5281/zenodo.25642739) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/jp/mvnm/)
+次の3つから1つを選びます。別の実験は新規展開先で準備から行ってください。長期実験は数時間以上かかり得ます。
 
-MVNM-1000 Model Aは、経済政策を共通の初期条件で比較するためのオープンソースの経済シミュレーション研究基盤です。2015年の日本経済の統計と制度を基に仮想経済を構成します。安心醸成国家モデルの研究から生まれ、他の政策研究にも独立して利用できます。理念への賛同は利用条件に含みません。
+### 短期・最小実行
 
-1,000人、450世帯、7産業、8制度部門。月ごとに家計・生産者の判断、信用供給と決済を反映し、複式簿記でストックとフローを照合します。消費、雇用、生産、課税、政府支出、投資、債務を結び、個々の判断と制度が経済全体にどう波及するかを調べられます。経済実行は ExamA/run、短期・再開検証は ExamA、税収分類検証は check101.py にあります。
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 12 --seeds 42
+```
 
-## 検証範囲
-5シード×252か月の保存結果で全1,260ケース月のSFC会計残差0円。全5経路を再計算しました。人間の研究責任者と複数AIが設計・実装・監査を分担しました。
 
-会計一致は取引の整合性を検証します。行動仮定の合理性は別に点検し、現実経済の説明力には外部検証が必要です。日本のデジタルツインではなく、予測を保証しません。
 
-公開コード、再現手順、検証記録、計算結果を用いた再現・独立検証・改変・発展的研究を歓迎します。ソフトウェアはZenodo-light.zipに含まれます。Results.zipは分析・検証専用です。運転再開には使えません。
+### 21年間・シード42
 
-[準備と再現](REPRODUCE.md) · [制約](LIMITS.md) · [出典と権利](THIRD_PARTY.md) · [比較規則](POLICY.md) · [変更履歴](CHANGELOG.md)
-引用時は CITATION.cff の名称、版、利用シードとコミットを示してください。
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 252 --seeds 42
+```
 
-著者・研究および公開の最終責任者　松岡孝文（Takafumi Matsuoka）｜所属　Matsuoka-GPT Thought Experiment Lab。GPT・Gemini・Codexは協働知性による開発・研究・検証協力。 [ORCID](https://orcid.org/0009-0003-1530-4234)
 
-Original code — Copyright (c) 2026 Takafumi Matsuoka (MIT). Original research and results — CC BY 4.0. Third-party materials retain their source terms.
+
+### 正式検証と同じ全5シード
+
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 252 --seeds 42 43 44 45 46
+```
+
+正常時は終了コード0、短期なら verified 42 12。全シードでは各seedの verified 行を確認。exam42-monthly.csvは月別でgdp名目、real実質、employed雇用人数、gap独自購入不足。residuals42.csvの全residual列が毎月0であることを確認します。末尾の42は対象シードに読み替えてください。展開後SHA・再開・集計の不一致は停止します。
+エラー時はlogsの末尾、外部Excelの版とSHA、Python版、改行変換、空き容量を確認。既存出力を削除せず新規展開で再試行してください。住宅購入能力判定は賃貸から持ち家への移行を実行しません。検証は現実の実証や個別政策の因果証明を意味しません。
+## AIへの依頼例
+> AGENTS.mdを読み、シード42で12か月を再現してください。残差・保存SHA・再開一致を確認し、GDP、雇用、購入不足を単位と限界を添えて解説してください。基準版は変更しないでください。
+
+[Data](DATA.md) · [Validation](VALIDATION.md) · [Limits](LIMITS.md) · [Agent guide](AGENTS.md) · [Sources](THIRD_PARTY.md) · [Replication](REPRODUCE.md)
+
+## OSをまたぐ保存状態の検証
+Windows 11では圧縮ファイルまで一致しました（PASS — Exact Match）。Linux 6.18.64 x86_64（CPython 3.12.16、NumPy 2.3.5、openpyxl 3.1.5、et_xmlfile 2.0.0、zlib 1.4）でAIによる独立再現試験を行いました。既存環境と新規仮想環境でシード42を各12か月運転し、両方とも正常終了しました。月次94列と全月の展開後データが完全一致し、差はgzipのOS識別子だけでした（PASS — Content Match）。全月で5種類の残差はゼロ、第11月からの再開で第12月も一致し、改変・破損検出を含む96件すべてに合格しました。macOSは参考手順のみで未検証です。
+
+ラボ内では別途シード42～46を各252か月検証しました。計算の再現性、外部研究者による査読、現実経済に対する実証的妥当性は別の評価です。
+LinuxとmacOSでは新規展開先で以下を実行します。照合済みExcelがある場合はcurlを省略してください。長期は別の新規展開先で末尾を --months 252 --seeds 42 または --months 252 --seeds 42 43 44 45 46 に変更します。
+~~~bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+curl -fL https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2024/tables/2024ss62_jp.xlsx -o 2024ss62_jp.xlsx
+.venv/bin/python -B verify.py 2024ss62_jp.xlsx --months 12 --seeds 42
+~~~
+gzip第10バイトのOS識別子や圧縮ライブラリにより圧縮表現が変わることがあります。圧縮SHA-256はbaseline/states.csv、展開した生バイトのSHA-256はbaseline/content.csvが参照値です。JSONの整形や許容誤差は使いません。
+- PASS — Exact Match は両方一致。
+- PASS — Content Match は正常な単一gzipで展開後のみ一致。圧縮差と照合値を記録します。
+- FAIL — Content Mismatch は展開後の相違。入力・版・計算を調査します。
+- FAIL — Invalid Checkpoint は破損・余分なデータ・不正な保存形式などです。
+residuals42.csvのsha256、reference_gzip、content_sha256、statusに月別結果を保存。総合合格には同一環境の再開バイト一致、監査合格、全残差ゼロ、集計完全一致、verified表示と終了コード0も必要です。入力や集計等の別のエラーも失敗です。
+
+
+## 人間とAIによる協働研究への招待
+
+松岡×GPT思考実験ラボは、世界中の研究者が直接、または各自のAIエージェントとともに、再現実験、構造分析、仮説検証、政策比較を行うことを歓迎します。仮定や結果を批判的に検証し、異なる制度を提案してモデルを発展させてください。第三者が検証できるよう変更点、入力、検証方法の共有を推奨します。

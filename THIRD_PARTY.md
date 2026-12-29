@@ -28,3 +28,8 @@ MIT applies to original software only. [CC BY 4.0](https://creativecommons.org/l
 日銀は商用転載等を一般の転載条件から除外。原資料の再利用時は利用者自身で確認する。CPython (PSF), NumPy (BSD-3-Clause and bundled components), openpyxl and et_xmlfile (MIT) are installed separately. No dependency binaries are included.
 
 Original code — Copyright (c) 2026 Takafumi Matsuoka (MIT). Original research and results — CC BY 4.0. Third-party materials retain their source terms.
+
+## Inactive tax dependency / 無効な共通税制依存
+ExamA/run/engine/b4.py and b4.json, b4coeff.csv, b4rules.csv, b4mix.csv, b4moves.csv in ExamA/run are loaded or hashed at import. MV_B4=off sets all seven multipliers to one. Retain these files. No alternative tax scenario is validated here.
+総務省等の平成27年産業連関表（SOURCES.csvのio2015_basic・mid）をラボが加工。税率、区分、REPORT印の7行の代理配分、移動表、構成比および係数はラボのモデル設定・計算であり公表統計そのものではない。REPORTは内部検討の識別子。原資料の転載なし。https://www.e-stat.go.jp/terms-of-use
+The lab processed Japan's 2015 input-output statistics. REPORT marks seven proxy allocations by the lab. Tier assignments, weights and rates are research assumptions. Original lab configuration and derived tables CC BY 4.0, software MIT. Underlying source rights remain with their providers.

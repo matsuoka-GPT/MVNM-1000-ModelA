@@ -243,10 +243,17 @@ def collect(tx, labor_state, rows, counts, nominal, industry, cfg):
               unemployment_months=labor_state["unemployment"].get(p,0),contract_yen=0,paid_yen=0)
               for p,r in people.items()}
     h={i:Counter() for i in sizes}; bills=defaultdict(Counter)
+    import aid5
+    paid,past=aid5.parts(tx)
+    for hh in h:
+        idx=int(hh[1:])
+        h[hh]['benefits']+=int(aid5.due[idx])
+        h[hh]['nonwage_cash']+=int(paid[idx]+past[idx])
     events,pending=wage_events(tx,labor_state,people)
     workers=defaultdict(dict)
     for f,k in set(map(tuple,jobs.values())):workers[f,k]=pay_weights(jobs,f,k)
     for t in tx:
+        if t.get("reference_tx_id")=="R01017":continue
         mode=t["settlement"]; name=t["item"]; n=val(t)
         a,b=t["payer"],t["recipient"];k=t["buying_industry"]
         if name=="wage" and mode=="arrears_payment" and a!="HH" and b=="HH":

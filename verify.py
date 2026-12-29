@@ -1,51 +1,52 @@
-"""Run from a fresh checkout. No downloads and no checkpoint imports."""
-import argparse,csv,hashlib,os,sys,subprocess,shutil
-from pathlib import Path as P
+from start import *
+import argparse
+for stream in (sys.stdout, sys.stderr):
+ if hasattr(stream,"reconfigure"):stream.reconfigure(encoding="utf-8")
 os.chdir(P(__file__).resolve().parent)
-if not __debug__:raise RuntimeError('Do not use -O')
-def digest(p):
- with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-def read(p):
- with open(p,encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
-def run(cwd,*args):
- subprocess.run([sys.executable,'-B',*args],cwd=cwd,check=True,env=dict(os.environ,PYTHONUTF8='1',OPENBLAS_NUM_THREADS='1'))
-parser=argparse.ArgumentParser()
-parser.add_argument('workbook',type=P)
-parser.add_argument('--mode',choices=['check','short','full','five'],default='check')
-args=parser.parse_args()
+if not __debug__:raise RuntimeError('assertions required')
+ap=argparse.ArgumentParser()
+ap.add_argument('workbook',type=P)
+ap.add_argument('--months',type=int,choices=[0,12,252],default=0)
+ap.add_argument('--seeds',type=int,nargs='+',choices=range(42,47),default=[42])
+args=ap.parse_args()
+os.environ.update(NEED_MODE='N2',MV_B4='off',PYTHONUTF8='1',OPENBLAS_NUM_THREADS='1')
 for line in P('SOURCE.sha256').read_text().splitlines():
- sha,n=line.split('  ',1)
- assert digest(P(n))==sha,n
-book=P('ExamA/run/engine/inputs/2024ss62_jp.xlsx')
-for p in [args.workbook,book] if book.exists() else [args.workbook]:
- assert digest(p)=='beb078809faeb547647d66eaef23c985f3b550a779a90558bf466f531dce15e6'
+ digest,n=line.split('  ',1);assert sha(n)==digest,n
+book=run/'engine/inputs/2024ss62_jp.xlsx'
+assert sha(args.workbook)=='beb078809faeb547647d66eaef23c985f3b550a779a90558bf466f531dce15e6'
 if not book.exists():shutil.copyfile(args.workbook,book)
-if args.mode=='check':sys.exit(0)
-a=P('ExamA');valid=a/'run/valid';valid.mkdir();(a/'results').mkdir()
-run('.','check101.py')
-run(a,'initial.py')
-run(a,'short101.py')
-for f,num in [('boundaries.csv',21),('ExamA/tests.csv',84),('ExamA/extra.csv',1),('ExamA/newtests.csv',16)]:
- rows=read(f);assert len(rows)==num and all(x['passed']=='1' for x in rows),f
-tag='R6_X2_Z4_V2_D2_S1_R2_G2_B1_C4'
-def compare():
- rows=read('A42.csv');assert len(rows)==252
- for r in rows:
-  i=int(r['m'])
-  if i<=12:assert digest(valid/(tag+'_short')/f'{i:02}.gz')==r['sha256'],i
-  if args.mode!='short':assert digest(valid/tag/f'{i:02}.gz')==r['sha256'],i
-if args.mode!='short':run(a,'replay101.py')
-compare()
-if args.mode=='five':
- for i in range(43,47):
-  run(a/'run','rev_run.py','252',str(i),tag+'_A'+str(i),'0','6','../J1.json','../R2.json','../K1.json','../C4.json','house23.json')
-
-run('.','limits102.py')
-from audit102 import audit
-import gzip,json
-for i in (range(42,47) if args.mode=='five' else [42]):
- prev=None
- folder=valid/(tag+('_A'+str(i) if i!=42 else '')+('_short' if args.mode=='short' else ''))
- for m in range(1,13 if args.mode=='short' else 253):
-  prev=audit(json.load(gzip.open(folder/('%02d.gz'%m))),m,prev)
-print('PASS',args.mode)
+assert sha(book)==sha(args.workbook)
+print("Inputs verified",flush=True)
+if not args.months:sys.exit()
+from checkpoint import check, CONTENT, CheckpointError
+import platform,zlib,importlib.metadata as md
+expected={(int(x['seed']),int(x['month'])):x['sha256'] for x in read('baseline/states.csv')}
+payload={(int(x['seed']),int(x['month'])):(x['content_sha256'],int(x['bytes'])) for x in read('baseline/content.csv')}
+assert set(payload)==set(expected)=={(i,m) for i in range(42,47) for m in range(1,253)}
+print(platform.system(),platform.release(),platform.machine(),sys.version,'zlib',zlib.ZLIB_RUNTIME_VERSION)
+for name in ('numpy','openpyxl','et_xmlfile'):print(name,md.version(name))
+for p in [run/'valid',P('ExamA/results'),P('logs')]:p.mkdir(exist_ok=True)
+for i in args.seeds:
+ c='N7final_'+str(i);m=args.months
+ assert not path(c).exists() and not path(c+'_resume').exists()
+ launch(c,m,mode='off')
+ result=[]
+ for month in range(1,m+1):
+  p=path(c)/f'{month:02}.gz'
+  ref=expected[i,month]
+  try:
+   status,wrapper,digest,values=check(p,ref,*payload[i,month])
+  except CheckpointError as exc:
+   raise SystemExit(str(exc))
+  checks={k:n for k,n in values.items() if 'residual' in k}
+  assert len(checks)>=5 and not any(checks.values()),(month,checks)
+  if status==CONTENT:
+   print(f'{i}/{month} {status}: gzip expected={ref} actual={wrapper} content={digest}',flush=True)
+  result.append(dict(seed=i,month=month,sha256=wrapper,reference_gzip=ref,content_sha256=digest,status=status,**checks))
+ launch(c,m,m-1,'off')
+ # Same host and same settings must still replay byte-for-byte.
+ assert sha(path(c)/f'{m:02}.gz')==sha(path(c+'_resume')/f'{m:02}.gz'), 'restart mismatch'
+ subprocess.run([sys.executable,'-B','exam103.py',str(i),str(m)],check=True)
+ assert read('exam%d-monthly.csv'%i)==read('baseline/%d.csv'%i)[:m], 'monthly series mismatch'
+ write(f'residuals{i}.csv',result)
+ print('verified',i,m, CONTENT if any(x['status']==CONTENT for x in result) else result[0]['status'])

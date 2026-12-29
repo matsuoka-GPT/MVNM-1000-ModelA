@@ -1,32 +1,76 @@
-# MVNM-1000 Model A — Economic Simulation Framework
+# MVNM-1000 Model A • v1.0.2 (internal Ver.1.0.3)
+[日本語](README_ja.md)
 
-**English** · [日本語](README_ja.md)
+This research simulator represents a virtual economy informed by 2015 Japanese statistics. It tracks 1,000 synthetic persons in 450 households across seven industries. It supports policy comparisons. It does not forecast Japan. Model A uses baseline taxation. The shared tax adapter is inactive (MV_B4=off). No policy run is included.
+The release unifies household purchases, permits need-based use of all term savings, uses lagged cash income, targets a rolling assistance budget and models debt workouts with leaseback. Outcomes can worsen. Five paired 252-month runs use seeds 42–46. Read REPRODUCE.md before starting. Checkpoints from earlier versions are incompatible. See LIMITS.md, CHANGELOG.md and THIRD_PARTY.md.
 
-## [v1.0.1](https://github.com/matsuoka-GPT/MVNM-1000-ModelA/releases/tag/v1.0.1) · Ver.1.0.2
+Takafumi Matsuoka（松岡孝文） · Matsuoka-GPT Thought Experiment Lab · ORCID 0009-0003-1530-4234
+GPT, Gemini and Codex assisted research and verification. Original code MIT. Original research materials and simulation results CC BY 4.0. External materials retain their own terms. Cite the version used and report seeds.
 
-Public v1.0.1 corresponds to internal Ver.1.0.2. This virtual economy supports comparative policy research. In v1.0.0, integer procurement allocations could exceed funding limits. Unpaid corporate VAT, other production taxes, legacy loan interest due to other financial institutions and outstanding bond interest could go unrecorded. The engine now rechecks funding and records paired claims and obligations. Inventory import tax follows cash-settled purchases and carries unpaid tax. A completeness audit reconciles obligations, payments, arrears and recoveries.
 
-Under P2, domestic nonfinancial corporations and the rest of the world settle reciprocal monthly property income together. The parties are assumed to accept offsets even with zero liquidity. Both gross amounts remain identifiable and only the difference moves. Retest if counterparties, common allocation weights, independent liquidity constraints on seven industries and the foreign sector, or the ordering of scheduled payments (JPY 16,730,432 inward versus 5,242,152 outward) change. The offset is a modelling convention. Individual legal rights are outside scope. Contract interest, declared dividends and contingent distributions are pooled. Neither direction carries unmet cash schedules forward, potentially omitting real contractual obligations. Reinvested earnings remain noncash. Other payments also changed priority. Inventory delivery is approximated by cash settlement.
+Monthly double-entry accounts connect eight institutional sectors through production, jobs, consumption, credit and public finance under funding and supply constraints. We encourage both manual command-line replication and collaborative analysis with product-independent AI agents.
+## First experiment
+Recommended Windows 11 x64, CPython 3.12.14. Check the distribution checksum and open PowerShell in the extracted directory. Skip the download line if the exact ESRI workbook is already present. The final line checks files only.
 
-Seeds 42–46 ran for 252 months each. All 1,260 seed-months had zero accounting residuals and zero missing amounts for defined obligations. No funding violations or claim mismatches were detected. Boundary and restart checks passed. Coverage is limited to modelled obligations and does not establish predictive validity. Start fresh.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+Invoke-WebRequest -Uri 'https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2024/tables/2024ss62_jp.xlsx' -OutFile .\2024ss62_jp.xlsx
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx
+```
 
-[Zenodo v1.0.1](https://doi.org/10.5281/zenodo.25642739) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25584199) · [Concept DOI](https://doi.org/10.5281/zenodo.25584198) · [Visual Report](https://matsuoka-gpt.github.io/mvnm/)
+Choose one run. Repeat setup in a fresh extraction for each separate run. Long runs can take hours.
 
-MVNM-1000 Model A is an open-source economic simulation framework for comparing economic policies under common initial conditions. Its virtual economy draws on Japanese statistics and institutions from 2015. The project grew out of research on the 安心醸成国家モデル (a model of how public policy can foster economic security). Researchers can use it independently to study other policies. No endorsement of the originating framework is required.
+### Short run
 
-1,000 people in 450 households interact across seven industries and eight institutional sectors. Monthly production, credit, payment and balance-sheet changes are reconciled through stock-flow consistent double-entry accounting.
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 12 --seeds 42
+```
 
-The model connects consumption, employment, production, taxation, public spending, investment and debt. Researchers can trace how individual decisions interact with institutions to shape macroeconomic outcomes.
 
-## Validation and scope
 
-All 1,260 archived seed-months (five seeds × 252 months) had zero yen SFC residuals. All five paths were recomputed. Accounting checks do not establish behavioral validity or empirical predictive accuracy. This is not a digital twin of Japan and carries no forecast guarantee.
+### 21 years, seed 42
 
-The public code, instructions, validation records and results support replication, independent verification and further research. Use Zenodo-light.zip for the software and Results.zip for analysis and verification only. Do not resume simulations from Results.zip.
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 252 --seeds 42
+```
 
-[Reproduction](REPRODUCE.md) · [Limitations](LIMITS.md) · [Sources and terms](THIRD_PARTY.md) · [Comparison](POLICY.md) · [History](CHANGELOG.md)
-Cite CITATION.cff with the commit and seeds. Core code is under ExamA/run. Tests use ExamA and check101.py.
 
-Author and final responsibility for research and release — Takafumi Matsuoka, Matsuoka-GPT Thought Experiment Lab. GPT, Gemini and Codex assisted with research, development and verification. [ORCID](https://orcid.org/0009-0003-1530-4234)
 
-Original code — Copyright (c) 2026 Takafumi Matsuoka (MIT). Original research and results — CC BY 4.0. Third-party materials retain their source terms.
+### All five seeds
+
+```powershell
+.\.venv\Scripts\python.exe -B verify.py 2024ss62_jp.xlsx --months 252 --seeds 42 43 44 45 46
+```
+
+Success means exit code 0 and verified 42 12 for the short run, or one verified line per requested seed. Read monthly gdp, real, employed and gap in exam42-monthly.csv. Every residual column in residuals42.csv must be zero every month. Replace 42 with the selected seed. Content, restart or series mismatches stop the run.
+Check logs, workbook edition and SHA, Python version, line endings and free space on errors. Preserve prior outputs and retry in a fresh extraction. Rental affordability screening does not execute purchases. These checks do not validate real-world predictions or isolate policy effects.
+## Example AI request
+> Read AGENTS.md, reproduce 12 months with seed 42, check residuals, state hashes and restart, then explain GDP, employment and unmet needs with units and limitations. Keep the baseline intact.
+
+[Data](DATA.md) · [Validation](VALIDATION.md) · [Limits](LIMITS.md) · [Agent guide](AGENTS.md) · [Sources](THIRD_PARTY.md) · [Replication](REPRODUCE.md)
+
+## Checkpoint validation across platforms
+Windows 11 reproduced the reference checkpoints exactly (PASS — Exact Match). An independent AI-assisted audit ran seed 42 twice for 12 months on Linux 6.18.64 x86_64, once in an existing environment and once in a fresh virtual environment (CPython 3.12.16, NumPy 2.3.5, openpyxl 3.1.5, et_xmlfile 2.0.0, zlib 1.4). Both runs exited successfully. All 94 monthly fields and every decompressed checkpoint matched. Only the gzip OS byte differed (PASS — Content Match). All five residuals were zero each month. Restarting from month 11 reproduced month 12. All 96 checkpoint tests passed, including detection of modified and corrupt data. macOS instructions remain untested.
+
+The lab separately validated seeds 42–46 for 252 months each. Replication checks computational consistency. External peer review and empirical validation are separate questions.
+Run in a new extraction with CPython 3.12. For Linux or macOS, use the shell commands below. Skip curl if you already have the verified workbook. To run longer, replace the last arguments with --months 252 --seeds 42 or --months 252 --seeds 42 43 44 45 46 in a fresh directory.
+~~~bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+curl -fL https://www.esri.cao.go.jp/jp/sna/data/data_list/kakuhou/files/2024/tables/2024ss62_jp.xlsx -o 2024ss62_jp.xlsx
+.venv/bin/python -B verify.py 2024ss62_jp.xlsx --months 12 --seeds 42
+~~~
+OS metadata (gzip byte 10) and compression libraries may change compressed bytes. Compare SHA-256 of the file against baseline/states.csv and SHA-256 of its exact decompressed bytes against baseline/content.csv. No JSON reformatting, rounding or numeric tolerance. A single valid gzip member with a valid trailer is required.
+- PASS — Exact Match: both digests match.
+- PASS — Content Match: only gzip representation differs. Preserve both digests and the warning.
+- FAIL — Content Mismatch: decompressed bytes differ. Investigate input, version and computation.
+- FAIL — Invalid Checkpoint: unreadable or invalid gzip, extra data or malformed checkpoint.
+These labels concern saved states. A successful run also requires exact local restart, all audit checks, zero residuals, matching monthly tables, the verified line and exit code 0. residuals42.csv records measured sha256, reference_gzip, content_sha256 and status per month. Other errors (installation, manifest, restart, ledger or table) remain failures.
+
+
+## An invitation to human–AI collaborative research
+
+Run the model yourself or work with your AI agent to replicate the baseline, trace transactions, test hypotheses and compare policies. The Matsuoka-GPT Thought Experiment Lab welcomes researchers worldwide to challenge our assumptions and results, propose alternative institutions and extend the model. Share your changes, inputs and checks so others can verify your findings.

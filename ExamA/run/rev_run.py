@@ -71,6 +71,10 @@ if len(sys.argv)>10:
  policy['schema26']='advance-refund-v1.1'
  policy['sha23']=hashlib.sha256(b''.join(Path('engine/'+f+'.py').read_bytes() for f in ('activity','simulate','credit_policy','engine'))+Path('renew23.py').read_bytes()+Path('sync6.py').read_bytes()+Path('engine/integrated_accounts.py').read_bytes()).hexdigest()
  renew23.init(policy['h23'])
+import b4
+if b4.active:policy["b4"]=b4.digest
+policy['need_mode']=micro.experiment
+policy['aid5']=__import__('hashlib').sha256(Path('aid5.py').read_bytes()+Path('bridge6.py').read_bytes()).hexdigest()
 micro.policy=policy
 micro.configure(sys.argv[3].split('_')[0]);micro.install()
 out=Path('valid')/sys.argv[3];out.mkdir(exist_ok=True)
@@ -108,7 +112,12 @@ rng=random.getstate()
 for m in range(start+1,int(sys.argv[1])+1):
  print('start',m,flush=True)
  if 'vintage' in policy:vint.prepare(a['state'],m,vstage)
- b=sync6.resolve(adv,a,m,micro,out)
+ import bridge6,simulate,copy
+ assert simulate.digest(a["state"])==a["state_sha256"]
+ a=dict(a,state=copy.deepcopy(a["state"]))
+ capital6=bridge6.bridge(micro.A,a["state"],m)
+ a["state_sha256"]=simulate.digest(a["state"])
+ b=__import__("aid5").resolve(adv,a,m,micro,out)
  A=micro.A;D=micro.D
  def amount(side,item):return next(int(r['amount_yen']) for r in b['state']['balance_sheet'] if r['sector']=='HH' and r['side']==side and r['item']==item)
  def fa(item):return amount('financial_asset',item)
@@ -138,7 +147,7 @@ for m in range(start+1,int(sys.argv[1])+1):
   D['owner_open']=A['owner'].copy()
   A['owner']|=micro.acquired(D['housing']+D['memo_house'],A['house'])
  assert micro.total(A['house'])==h and min(A['house'])>=0
- payload=dict(engine=b,a={k:v.tolist() for k,v in A.items()},prior={k:v.tolist() for k,v in micro.prior.items()},templates=micro.templates,d={k:v.tolist() for k,v in D.items()},sig=signature_i())
+ payload=dict(capital6=capital6,engine=b,a={k:v.tolist() for k,v in A.items()},prior={k:v.tolist() for k,v in micro.prior.items()},templates=micro.templates,d={k:v.tolist() for k,v in D.items()},sig=signature_i())
  if 'vintage' in policy:
   vint.prior=vint.commit(b,m)
   payload.update(ages=vint.prior,ages_sha=vint.digest(vint.prior))
@@ -154,3 +163,4 @@ for m in range(start+1,int(sys.argv[1])+1):
   print('research_end',m,last17['reason'],flush=True)
   break
  a=b
+

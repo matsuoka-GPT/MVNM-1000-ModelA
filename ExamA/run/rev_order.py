@@ -25,6 +25,11 @@ def init(seed,level=6):
  for k in ['late','streak','overdue','short']:A[k]=vector()
  A['initial']=A['bank'].copy()
  prior={};templates={};A['ringfenced']=np.zeros(1,dtype=np.int64)
+import os
+experiment=os.environ['NEED_MODE']
+assert experiment in ('N0','N1','N2')
+def desired(raw,life):
+ return raw if experiment=='N0' else np.maximum(raw,life)
 def install():
  import simulate as sim,activity as ac,engine,home_g as hg
  raw=sim.build_actual;resp=ac.income_multiplier;apply=engine.Ledger.apply
@@ -35,13 +40,20 @@ def install():
   return legs
  engine.Ledger.apply=currency
  def response(*args):
-  global plan,want
-  h=resp(*args);x=A['demand']+(A['cash'] if stage>=4 else 0)
-  want=np.array([round(140802946*int(n)*h[k]/1000) for k,n in zip(A['id'],A['n'])])
+  global plan,want,consumption_wish,raw_income
+  if 'n4_actual' in A:
+   prior4={k:dict(comparable_income=int(A['n4_actual'][i]),reference=int(A['n4_ref'][i])) for i,k in enumerate(A['id'])}
+   h={k:max(Fraction(0),1+Fraction(args[1]['income_response'])*Fraction(v['comparable_income']-v['reference'],max(100000*int(args[2][k]),abs(v['reference'])))) for k,v in prior4.items()}
+  else:h=resp(*args)
+  x=A['demand']+(A['cash'] if stage>=4 else 0)
+  raw_income=np.array([round(159888392*int(n)*h[k]/1000) for k,n in zip(A['id'],A['n'])])
+  consumption_wish=desired(raw_income,A["life"])
+  want=consumption_wish
   # Authorize from opening resources only. Early benefits enter on receipt.
   if 'debt24' in A:want=np.minimum(want,np.maximum(A['life'],x-A['debt24']))
-  plan=np.minimum(x,want)
-  return {k:Fraction(int(v)*1000,140802946*int(n)) for k,v,n in zip(A['id'],plan,A['n'])}
+  want=np.maximum(0,want-A['rent7'])
+  plan=np.minimum(np.maximum(0,x-A['rent7']),want)
+  return {k:Fraction(int(v)*1000,159888392*int(n)) for k,v,n in zip(A['id'],plan,A['n'])}
  ac.income_multiplier=response
  def review(c,groups,m,s):
   # No identified applicant. Reserve only owner-financed renewal, no credit.
@@ -72,6 +84,7 @@ def install():
     A['firm'][j]-=available
    A['demand']+=D['received'];D['liquid']+=D['received']
    assert before==total(A['firm'])+total(A['demand'])
+  decision_income()
   return ans
  sim.build_actual=wrapped
 
@@ -130,9 +143,13 @@ def clear(tx,ex,e,m,preview=False):
   assert total(v)==t['amount_yen']
   get('salary_recovered',v)
   return True
+ import aid5
+ aid5.book(A,D,tx)
+ get("benefits",D["aid5"])
  # Early transfers and spending. Receipts from sales are not used to authorize purchases.
  purchases=[t for t in tx if not t.get('reorder') and t['payer']=='HH' and 'private_consumption' in t['item'] and t['settlement']=='cash']
  for t in tx:
+  if t.get('reference_tx_id')=='R01017':continue
   if t['recipient']=='HH' and t['payer']!='HH' and t['phase']==0 and t['settlement'] in ('cash','arrears_payment'):
    if recovered(t):continue
    if t['category']=='financial':A['ringfenced'][0]+=t['amount_yen']
@@ -141,29 +158,44 @@ def clear(tx,ex,e,m,preview=False):
  inside=[t for t in tx if t['payer']==t['recipient']=='HH' and t['item']=='private_consumption' and t['settlement']=='memo']
  memo=sum(t['amount_yen'] for t in inside)
  value+=memo
- extra_order=share(memo,size)
  if policy.get('h23'):
   import renew23
   renew23.down26(bal,spend,firm,D)
+ rent=A['rent7']
+ invoice=total(rent)
+ if invoice:
+  rr=[t for t in tx if t.get('reference_tx_id')=='R00630' and t['settlement']=='memo']
+  assert rr and sum(t['amount_yen'] for t in rr)>=invoice
+  left=invoice
+  for row in rr:
+   take=min(left,row['amount_yen'])
+   assert row['reference_units']==row['amount_yen']
+   row['amount_yen']-=take;row['reference_units']-=take;left-=take
+   if not left:break
+  rt=dict(rr[0],tx_id='LEASE7',recipient='BANK',item='leaseback',settlement='cash',phase=66,reference_tx_id='LEASE7',amount_yen=invoice,reference_units=invoice,asset_liability_effect='payment rail')
+  tx.append(rt)
+  first=spend('rent_paid7',rent)
+  pending.append([rt,'rent_paid7',rent-first,total(first)])
  protected=D['deposit26']+A.get('debt24',vector())
  # Include internal purchases and nominal repricing in the same reservation.
  ceiling=np.where(protected>0,np.maximum(A['life'],opening-protected),bal)
  available=np.minimum(bal,ceiling)
- cap=np.minimum(available,want+extra_order)
+ cap=np.minimum(available,want)
  # Price variation after quantity planning: actual invoiced budget limited by funds.
  if total(cap)<value:
-  cap=np.minimum(available,extra_order+np.ceil(want*(value-memo)/max(1,total(plan))).astype('int64'))
+  cap=np.minimum(available,np.ceil(want*value/max(1,total(plan))).astype('int64'))
   if total(cap)<value:
    # Only households with unencumbered funds can absorb the invoice price difference.
-   slack=np.maximum(0,np.minimum(available,want+extra_order)-cap)
+   slack=np.maximum(0,np.minimum(available,want)-cap)
    if total(slack)>=value-total(cap):cap+=share(value-total(cap),slack)
  D['encumbered24']=protected.copy()
  assert value<=total(cap),(value,total(cap))
  amount=vector();amount[rank]=share(value,cap[rank])
  assert np.all(amount<=bal)
  D['internal_part']=share(memo,amount)
- spend('essential',np.minimum(amount,A['life']));spend('optional',np.maximum(0,amount-A['life']))
- D['wish']=want+extra_order;D['unbought']=np.maximum(0,D['wish']-amount)
+ spend('essential',np.minimum(amount,A['life']-rent));spend('optional',np.maximum(0,amount+rent-A['life']))
+ D['essential']+=rent
+ D['wish']=consumption_wish;D['raw_income']=raw_income;D['unbought']=np.maximum(0,D['wish']-amount-rent)
  invest=sum(t['amount_yen'] for t in tx if t['payer']=='HH' and t['item']=='housing_investment' and t['settlement']=='cash')
  own=np.maximum(0,opening-plan-A['life'])*A['owner']*(~minor)
  if policy.get('h23'):
@@ -231,6 +263,9 @@ def clear(tx,ex,e,m,preview=False):
  # Old non-principal claims. Bank interest recovery is already proposed by lifecycle.
  for key,d in prior.items():
   t=templates[key];v=(fout if entity and t.get('biz') else spend)('prior_paid',d)
+  if not t.get('biz') and t['item'] in ('household_income_tax','household_actual_social_contributions_to_G','loans_legacy_interest','nonprofit_current_transfers'):
+   D['n4_old']+=v
+  if t['item']=='leaseback':D['rent_old7']+=v
   if t.get('owner_cost'):D[t['owner_cost']+'_old_paid']+=v
   if total(v):
    r=line(t,total(v),'arrears_payment',key);r.update(category='financial',item='household_recovery',io_cell='',gdp_component='',phase=66)
@@ -239,7 +274,7 @@ def clear(tx,ex,e,m,preview=False):
   new[key]=d-v
   if key=='life_due_BANK_HH':g['recovered']=total(v)
  for t in tx:
-  if t.get('reorder') or t['payer']==t['recipient'] or t['phase']<61:continue
+  if t['item']=='leaseback' or t.get('reorder') or t['payer']==t['recipient'] or t['phase']<61:continue
   item=t['item'];v=t['amount_yen']
   if t['recipient']=='HH' and recovered(t):continue
   if t['recipient']=='HH' and t['settlement']=='cash' and item!='wage':
@@ -283,15 +318,23 @@ def clear(tx,ex,e,m,preview=False):
    templates[key]=t.copy();new[key]=new.get(key,vector())+d-r
    if not sync6.enabled:adjust(t,-gap)
    more.append(line(t,gap,'accrual',key));t['amount_yen']=paid
+ if invoice:
+  for x in [rt]+more:
+   if x['item']=='leaseback':x['reference_units']=x['amount_yen']
+  D['rent_new7']=rent-D['rent_paid7']
+  assert total(D['rent_paid7'])==rt['amount_yen']
  prior={k:d for k,d in new.items() if total(d)}
  g['unpaid']=total(prior.get('life_due_BANK_HH',[]))
  from lifecycle import update
  due=A['overdue']+share(g['scheduled']-total(A['overdue']),A['bank']-A['overdue'])
  assert np.all(due<=A['bank'])
  p=spend('principal',due);A['overdue']=due-p;A['bank']-=p
- principal=next(t for t in tx if t['payer']=='HH' and t['item']=='legacy_principal')
- assert total(p)<=principal['amount_yen']
- principal['amount_yen']=total(p)
+ principal=next((t for t in tx if t['payer']=='HH' and t['item']=='legacy_principal'),None)
+ if principal is None:
+  assert g['scheduled']==total(due)==total(p)==0
+ else:
+  assert total(p)<=principal['amount_yen']
+  principal['amount_yen']=total(p)
  g['cumulative']=g['initial']-g['opening'];g['missed_months']=int(A['late'].max())
  update(g,total(p),m)
  assert total(A['bank'])==g['principal_yen']
@@ -332,7 +375,7 @@ def clear(tx,ex,e,m,preview=False):
  for key,val in prior.items():
   if key=='life_due_BANK_HH' or templates[key]['item']=='loans_legacy_interest':missed|=val>0
  A['late']=np.where(missed,A['late']+1,0);A['streak']=np.where(D['draw']>0,A['streak']+1,0)
- D['net']=bal-opening+D['essential']+D['optional']+D['internal_buy']+D['housing']+D['builder_paid']+p-D['redemption']
+ D['net']=bal-opening-D['rent_new7']+D['essential']+D['optional']+D['internal_buy']+D['housing']+D['builder_paid']+p-D['redemption']
  if policy.get('h23'):
   D['net']+=D['deposit26']-D['refund26']+D['credit_principal']-D['loan23']+D['external23']-D['housing']
  D['gap']=np.maximum(0,A['life']-D['essential']-D['internal_buy'])
@@ -346,14 +389,14 @@ def clear(tx,ex,e,m,preview=False):
   D['home_limit']=np.minimum((D['head']/(1/conf['months']+conf['annual']/12)).astype('int64'),int(price*conf['ltv']))
   D['home_test']=((D['home_cash']+D['home_limit']>=price)&(~minor)&(~A['owner'])&(A['late']==0)).astype('int64')
  assert total(D['internal_sale']+D['biz_internal_sale'])==total(D['internal_part'])==memo
- assert total(D['essential']+D['optional'])==value+total(late)
+ assert total(D['essential']+D['optional'])==value+total(late)+invoice
  assert np.all(low>=0) and np.all(A['demand']>=0)
 
 settings=json.loads(Path("ir_config.json").read_bytes())
 def configure(name):
  global entity,normal,reorder,retry_pay,release,late,redeem
  import labor_policy as lp,model_r,activity,simulate,inspect
- entity=name!='R2';normal=name!='R1';reorder=name in ('R4','R6','T');retry_pay=name in ('R5','R6','T');release=name=='T'
+ entity=name!='R2';normal=name!='R1';reorder=name in ('R4','R6','T');retry_pay=name in ('R5','R6','T');release=name in ('R6','T')
  late=vector();redeem=vector()
  A['firm']=vector()
  pop=lp.setup()['pop']
@@ -372,8 +415,21 @@ def configure(name):
    h=r['id'];mm=members(h);assert len(mm)==r['n'] and adult(h)
    r['child']=sum(ages[p]<18 for p in mm)
   minor[:]=False
-  A['life']=alloc(total(A['life']),model_r.costs(A).sum(axis=0))
-  assert total(A['life'])==70401473
+  costs=model_r.costs(A)
+  if experiment=='N2':
+   rates={'0–14':29490,'15–64':36743,'65+':31160}
+   individual=np.array([sum(rates[pop[p]['age_group']] for p in members(h)) for h in A['id']])
+   shared=np.array([40670,45010,49900,51660,52070])[A['n']-1]
+   A['life']=individual+shared+costs[1]+costs[2]
+   A['rent7']=vector();A['base7']=individual+shared
+   A['rate7']=vector()
+   for mask in [A['n']==1,A['n']>1]:
+    tenants=mask&~A['owner']
+    A['rate7'][mask]=round(Fraction(total(costs[1][tenants]),int(sum(tenants))))
+   assert total(individual)==34368046 and total(shared)==20559180 and total(A['life'])==63332278
+  else:
+   A['life']=alloc(total(A['life']),costs.sum(axis=0))
+   assert total(A['life'])==70401473
   rows=[]
   for p,r in pop.items():
    h=r['household'];guard=max(adult(h),key=lambda i:ages[i]) if ages[p]<18 else ''
@@ -448,3 +504,19 @@ def order_end(ctx):
    pay=share(n,left);late+=pay;left-=pay;room-=pay
    assert min(room)>=0
 
+
+def decision_income():
+
+ # Attribute at most current net trading receipts. Exclude builder advances and old claims.
+ net=D['biz_sales']+D['biz_internal_sale']-D['biz_inputs']-D['biz_retry']-D['biz_pay']-D['biz_second']-D['biz_prior_paid']
+ for j,w in enumerate(weights):
+  paid=int(D['distributed'][j])
+  current=min(paid,max(0,int(net[j])))
+  part=share(paid,w)
+  D['n4_business']+=share(current,part)
+ assert np.all(D['received']>=D['n4_business'])
+ D['n4_unassigned']=D['received']-D['n4_business']
+ common=D['benefits']+D['other']+D['internal_wage']+D['salary_recovered']+D['n4_business']
+ common=common-D['bank_interest']-D['ofi_interest']-D['credit_interest_cash']-D['credit_interest_recovery']-D['transfer']-D['n4_old']
+ A['n4_actual']=common+D['wage']-D['tax']-D['social']
+ if 'n4_ref' not in A:A['n4_ref']=A['n4_actual'].copy()
