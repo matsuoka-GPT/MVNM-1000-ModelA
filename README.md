@@ -1,6 +1,8 @@
 # MVNM-1000 Model A • v1.0.2 (internal Ver.1.0.3)
 [日本語](README_ja.md)
 
+[Zenodo · v1.0.2](https://doi.org/10.5281/zenodo.25744596) · [All versions / 全版共通](https://doi.org/10.5281/zenodo.25584198)
+
 This research simulator represents a virtual economy informed by 2015 Japanese statistics. It tracks 1,000 synthetic persons in 450 households across seven industries. It supports policy comparisons. It does not forecast Japan. Model A uses baseline taxation. The shared tax adapter is inactive (MV_B4=off). No policy run is included.
 The release unifies household purchases, permits need-based use of all term savings, uses lagged cash income, targets a rolling assistance budget and models debt workouts with leaseback. Outcomes can worsen. Five paired 252-month runs use seeds 42–46. Read REPRODUCE.md before starting. Checkpoints from earlier versions are incompatible. See LIMITS.md, CHANGELOG.md and THIRD_PARTY.md.
 
